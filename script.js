@@ -410,7 +410,7 @@
       "Professional and internship experience spanning cyber security consulting, IT operations, business process improvement, data visualisation, CRM, and compliance research.",
     "experience.3.time": "Jan 2027",
     "experience.3.company": "Deloitte Consulting (Shanghai) Company Limited",
-    "experience.3.title": "Cyber Security Consultant",
+    "experience.3.title": "Cyber Security Consultant · Technology & Transformation",
     "experience.3.tag.one": "Cybersecurity",
     "experience.3.tag.two": "Digital Transformation",
     "experience.3.tag.three": "Data Compliance",
@@ -1070,6 +1070,31 @@
     </article>`;
   }
 
+  function wiseVolunteerTemplate() {
+    return `<article class="volunteer-card interactive-card volunteer-card-featured" data-item data-volunteer-card="team">
+      <figure class="volunteer-photo-card">
+        <img src="assets/volunteer-team-final.jpg" alt="Volunteer teamwork session" loading="lazy" />
+        <figcaption>
+          <span data-ui="volunteer.photo.kicker">团队协作记录</span>
+          <strong data-ui="volunteer.photo.title">实践型协作经历</strong>
+        </figcaption>
+      </figure>
+      <div class="volunteer-copy-panel">
+        <figure class="volunteer-event-mark volunteer-event-mark-single volunteer-event-mark-wise">
+          <img src="assets/logo-wise.jpg" alt="WISE Women in Science and Engineering logo" loading="lazy" />
+        </figure>
+        <p class="volunteer-label" data-editable data-key="volunteer.1.label">WISE Society / Campus Volunteer</p>
+        <h3 data-editable data-key="volunteer.1.title">WISE社团活动志愿者</h3>
+        <p data-editable data-key="volunteer.1.body">协助约50名八年级学生理解桥梁结构与建造原理，引导其使用纸板、笔、吸管等材料完成稳固桥梁模型，激发学生尤其是女生对科学与工程的兴趣。</p>
+        <div class="volunteer-meta">
+          <span data-editable data-key="volunteer.1.time">活动协作</span>
+          <span data-editable data-key="volunteer.1.role">STEM启发</span>
+          <span data-editable data-key="volunteer.1.focus">女性科学与工程</span>
+        </div>
+      </div>
+    </article>`;
+  }
+
   function utasVisitVolunteerTemplate() {
     return `<article class="volunteer-card interactive-card volunteer-card-featured" data-item data-volunteer-card="utas-visit">
       <figure class="volunteer-photo-card volunteer-photo-wide">
@@ -1243,7 +1268,7 @@
         </div>
         <div class="experience-case-copy">
           <p class="experience-company-name" data-editable data-key="experience.3.company">德勤咨询（上海）有限公司</p>
-          <h3 data-editable data-key="experience.3.title">网络安全顾问</h3>
+          <h3 data-editable data-key="experience.3.title">网络安全顾问 · 技术与转型部</h3>
           <div class="tag-row">
             <span data-editable data-key="experience.3.tag.one">网络安全</span>
             <span data-editable data-key="experience.3.tag.two">数字化转型</span>
@@ -2583,6 +2608,10 @@
       teamCard = volunteerList.querySelector('[data-key="volunteer.1.title"]')?.closest(".volunteer-card");
       if (teamCard) teamCard.dataset.volunteerCard = "team";
     }
+    if (!teamCard) {
+      marathonCard?.insertAdjacentHTML("afterend", wiseVolunteerTemplate());
+      teamCard = volunteerList.querySelector('[data-volunteer-card="team"]');
+    }
     ensureFeaturedVolunteerCard(
       teamCard,
       "assets/volunteer-team-final.jpg",
@@ -2699,6 +2728,19 @@
     ensureExperienceLogos();
     ensureExperienceCardStructure();
     const mergedContent = { ...defaultContent[currentLang], ...(savedContent[currentLang] || {}) };
+    if (currentLang === "zh") {
+      Object.assign(mergedContent, {
+        "volunteer.marathon.body":
+          "负责出发团队、所有志愿者及相关人员的签到签退、证件与高可视背心发放、物资整理、餐饮支持、制服盘点及收尾清洁；获得团队经理评价其执行可靠、主动补位，积极支持现场顺畅运作。",
+        "volunteer.1.label": "WISE Society / Campus Volunteer",
+        "volunteer.1.title": "WISE社团活动志愿者",
+        "volunteer.1.body":
+          "协助约50名八年级学生理解桥梁结构与建造原理，引导其使用纸板、笔、吸管等材料完成稳固桥梁模型，激发学生尤其是女生对科学与工程的兴趣。",
+        "volunteer.1.time": "活动协作",
+        "volunteer.1.role": "STEM启发",
+        "volunteer.1.focus": "女性科学与工程",
+      });
+    }
     ensureExperienceDetailSources(mergedContent);
     applyContent(mergedContent);
     ensureProjectScaffold(mergedContent);
@@ -3008,6 +3050,13 @@ sql_draft:
     );
     migratePlaceholder(zh, "experience.3.time", ["2026.01"], "2027.01");
     ensureContent(zh, "experience.3.time", "2027.01");
+    migratePlaceholder(
+      zh,
+      "experience.3.title",
+      ["网络安全顾问", "网络安全顾问 · 技术与转型职能"],
+      "网络安全顾问 · 技术与转型部",
+    );
+    ensureContent(zh, "experience.3.title", "网络安全顾问 · 技术与转型部");
     migratePlaceholder(zh, "experience.1.time", ["2025.06 - 2025.09"], "2024.10 - 2025.03");
     ensureContent(zh, "experience.1.company", "飞利浦（中国）投资有限公司");
     migratePlaceholder(
@@ -3762,6 +3811,17 @@ sql_draft:
     );
     migratePlaceholder(en, "experience.3.time", ["2026.01", "2027.01"], "Jan 2027");
     ensureContent(en, "experience.3.time", "Jan 2027");
+    migratePlaceholder(
+      en,
+      "experience.3.title",
+      [
+        "Cyber Security Consultant",
+        "Cyber Security Consultant · Technology & Transformation Function",
+        "Cyber Security Consultant · Technology &amp; Transformation Function",
+      ],
+      "Cyber Security Consultant · Technology & Transformation",
+    );
+    ensureContent(en, "experience.3.title", "Cyber Security Consultant · Technology & Transformation");
     migratePlaceholder(en, "experience.1.time", ["Jun 2025 - Sep 2025"], "Oct 2024 - Mar 2025");
     ensureContent(en, "experience.1.company", "Philips (China) Investment Co., Ltd.");
     migratePlaceholder(
