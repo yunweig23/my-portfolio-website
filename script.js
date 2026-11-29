@@ -407,7 +407,14 @@
     "experience.eyebrow": "CAREER TIMELINE",
     "experience.title": "Professional Experience",
     "experience.note":
-      "Two internships spanning IT operations, business process improvement, data visualisation, CRM, and compliance research, translating business context into structured analytical outputs.",
+      "Professional and internship experience spanning cyber security consulting, IT operations, business process improvement, data visualisation, CRM, and compliance research.",
+    "experience.3.time": "Jan 2027",
+    "experience.3.company": "Deloitte Consulting (Shanghai) Company Limited",
+    "experience.3.title": "Cyber Security Consultant",
+    "experience.3.tag.one": "Cybersecurity",
+    "experience.3.tag.two": "Digital Transformation",
+    "experience.3.tag.three": "Data Compliance",
+    "experience.3.tag.four": "Consulting",
     "experience.1.time": "Oct 2024 - Mar 2025",
     "experience.1.company": "Philips (China) Investment Co., Ltd.",
     "experience.1.title": "IT Business Specialist Intern · IT Department",
@@ -516,10 +523,10 @@
     "education.title": "Education",
     "education.note": "A foundation across data science, information systems, and information management, with emphasis on research training, analytical methods, and business understanding.",
     "education.1.school": "The University of Manchester",
-    "education.1.time": "Sep 2025 - Sep 2026",
+    "education.1.time": "Sep 2025 - Dec 2026",
     "education.1.degree": "MSc · Data Science (Business and Management)",
     "education.1.details":
-      "🏅 Honour: Stellify Award<br>📈 Expected grade: First Class / Distinction equivalent (70+)<br>📚 Core modules: Statistics and Machine Learning, Topological Data Analysis, Privacy, Confidentiality and Disclosure Control.",
+      "Grade: Distinction (75.75/100)<br>🏅 Honour: Stellify Award<br>📚 Core modules: Statistics and Machine Learning, Topological Data Analysis, Privacy, Confidentiality and Disclosure Control.",
     "education.2.school": "University of Tasmania",
     "education.2.time": "Sep 2022 - Jun 2025",
     "education.2.degree": "BSc · Information Systems",
@@ -1223,6 +1230,58 @@
 
   function experienceContent(content, id, detailIndex, key) {
     return content?.[`experience.${id}.detail.${detailIndex}.${key}`] || t("placeholder.body");
+  }
+
+  function deloitteExperienceTemplate() {
+    return `
+      <article class="experience-case experience-case-current interactive-card" data-item data-experience-card data-experience-details="pending" data-current-role aria-disabled="true">
+        <div class="experience-case-head">
+          <figure class="experience-company-logo experience-company-logo-deloitte">
+            <img src="assets/experience-deloitte.png" alt="Deloitte logo" loading="lazy" />
+          </figure>
+          <time data-editable data-key="experience.3.time">2027.01</time>
+        </div>
+        <div class="experience-case-copy">
+          <p class="experience-company-name" data-editable data-key="experience.3.company">德勤咨询（上海）有限公司</p>
+          <h3 data-editable data-key="experience.3.title">网络安全顾问</h3>
+          <div class="tag-row">
+            <span data-editable data-key="experience.3.tag.one">网络安全</span>
+            <span data-editable data-key="experience.3.tag.two">数字化转型</span>
+            <span data-editable data-key="experience.3.tag.three">数据合规</span>
+            <span data-editable data-key="experience.3.tag.four">咨询</span>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function ensureDeloitteExperienceCard() {
+    const list = document.getElementById("professionalExperienceList");
+    if (!list) return;
+    if (!list.querySelector('[data-key="experience.3.title"]')) {
+      list.insertAdjacentHTML("afterbegin", deloitteExperienceTemplate());
+    }
+    const card = list.querySelector('[data-key="experience.3.title"]')?.closest("[data-experience-card]");
+    if (!card) return;
+    card.classList.add("experience-case-current");
+    card.dataset.currentRole = "";
+    card.dataset.experienceDetails = "pending";
+    card.setAttribute("aria-disabled", "true");
+    const head = card.querySelector(".experience-case-head");
+    if (head && !head.querySelector('[data-key="experience.3.time"]')) {
+      head.insertAdjacentHTML("beforeend", '<time data-editable data-key="experience.3.time">2027.01</time>');
+    }
+    const copy = card.querySelector(".experience-case-copy");
+    if (copy && !copy.querySelector(".tag-row")) {
+      copy.insertAdjacentHTML(
+        "beforeend",
+        `<div class="tag-row">
+          <span data-editable data-key="experience.3.tag.one">网络安全</span>
+          <span data-editable data-key="experience.3.tag.two">数字化转型</span>
+          <span data-editable data-key="experience.3.tag.three">数据合规</span>
+          <span data-editable data-key="experience.3.tag.four">咨询</span>
+        </div>`,
+      );
+    }
   }
 
   function experienceDetailSourceTemplate(id, content) {
@@ -2446,7 +2505,7 @@
   }
 
   function openExperienceModal(card) {
-    if (!experienceModal || !card || body.classList.contains("is-editing")) return;
+    if (!experienceModal || !card || card.dataset.experienceDetails === "pending" || body.classList.contains("is-editing")) return;
     const time = card.querySelector("time")?.textContent.trim();
     const title = card.querySelector("h3")?.textContent.trim() || t("placeholder.title");
     const summary = card.querySelector("p")?.textContent.trim() || "";
@@ -2636,6 +2695,7 @@
     }
 
     ensureVolunteerCards();
+    ensureDeloitteExperienceCard();
     ensureExperienceLogos();
     ensureExperienceCardStructure();
     const mergedContent = { ...defaultContent[currentLang], ...(savedContent[currentLang] || {}) };
@@ -2935,11 +2995,19 @@ sql_draft:
     migratePlaceholder(en, "projects.title", ["Selected Projects"], "Representative Projects");
     ensureContent(zh, "experience.eyebrow", "CAREER TIMELINE");
     migratePlaceholder(zh, "experience.title", ["实习 / 工作经历"], "工作经历");
+    migratePlaceholder(
+      zh,
+      "experience.note",
+      ["两段实习经历聚焦 IT 运营、业务流程、数据可视化、客户关系与合规研究，体现从业务问题到可执行分析产出的能力。"],
+      "职业与实习经历涵盖网络安全咨询、IT 运营、业务流程、数据可视化、客户关系与合规研究。",
+    );
     ensureContent(
       zh,
       "experience.note",
-      "两段实习经历聚焦 IT 运营、业务流程、数据可视化、客户关系与合规研究，体现从业务问题到可执行分析产出的能力。",
+      "职业与实习经历涵盖网络安全咨询、IT 运营、业务流程、数据可视化、客户关系与合规研究。",
     );
+    migratePlaceholder(zh, "experience.3.time", ["2026.01"], "2027.01");
+    ensureContent(zh, "experience.3.time", "2027.01");
     migratePlaceholder(zh, "experience.1.time", ["2025.06 - 2025.09"], "2024.10 - 2025.03");
     ensureContent(zh, "experience.1.company", "飞利浦（中国）投资有限公司");
     migratePlaceholder(
@@ -3443,7 +3511,14 @@ sql_draft:
         zh["education.1.details"].includes("Key modules / projects / dissertation direction"))
     ) {
       zh["education.1.details"] =
-        "🏅 荣誉：Stellify奖<br>📈 预计成绩：一等学位（70+）<br>📚 核心课程：统计学与机器学习、拓扑数据分析、隐私、保密性与信息披露控制。";
+        "成绩：Distinction (75.75/100)<br>🏅 荣誉：Stellify奖<br>📚 核心课程：统计学与机器学习、拓扑数据分析、隐私、保密性与信息披露控制。";
+      changed = true;
+    }
+    migratePlaceholder(zh, "education.1.time", ["2025.09 - 2026.09"], "2025.09 - 2026.12");
+    ensureContent(zh, "education.1.time", "2025.09 - 2026.12");
+    if (zh?.["education.1.details"]?.includes("Distinction (75.75/100)") || zh?.["education.1.details"]?.includes("预计成绩：一等学位（70+）")) {
+      zh["education.1.details"] =
+        "成绩：Distinction (75.75/100)<br>🏅 荣誉：Stellify奖<br>📚 核心课程：统计学与机器学习、拓扑数据分析、隐私、保密性与信息披露控制。";
       changed = true;
     }
     if (
@@ -3674,11 +3749,19 @@ sql_draft:
     migratePlaceholder(en, "volunteer.graduation.role", ["Interpreter / Ceremony Support"], "Translation / Interpreting");
     ensureContent(en, "experience.eyebrow", "CAREER TIMELINE");
     migratePlaceholder(en, "experience.title", ["Internship / Work Experience", "Professional Experiences"], "Professional Experience");
+    migratePlaceholder(
+      en,
+      "experience.note",
+      ["Two internships spanning IT operations, business process improvement, data visualisation, CRM, and compliance research, translating business context into structured analytical outputs."],
+      "Professional and internship experience spanning cyber security consulting, IT operations, business process improvement, data visualisation, CRM, and compliance research.",
+    );
     ensureContent(
       en,
       "experience.note",
-      "Two internships spanning IT operations, business process improvement, data visualisation, CRM, and compliance research, translating business context into structured analytical outputs.",
+      "Professional and internship experience spanning cyber security consulting, IT operations, business process improvement, data visualisation, CRM, and compliance research.",
     );
+    migratePlaceholder(en, "experience.3.time", ["2026.01", "2027.01"], "Jan 2027");
+    ensureContent(en, "experience.3.time", "Jan 2027");
     migratePlaceholder(en, "experience.1.time", ["Jun 2025 - Sep 2025"], "Oct 2024 - Mar 2025");
     ensureContent(en, "experience.1.company", "Philips (China) Investment Co., Ltd.");
     migratePlaceholder(
@@ -4119,7 +4202,14 @@ sql_draft:
       en["education.1.details"]?.includes("核心课程 / 项目 / 论文方向")
     ) {
       en["education.1.details"] =
-        "🏅 Honour: Stellify Award<br>📈 Expected grade: First Class / Distinction equivalent (70+)<br>📚 Core modules: Statistics and Machine Learning, Topological Data Analysis, Privacy, Confidentiality and Disclosure Control.";
+        "Grade: Distinction (75.75/100)<br>🏅 Honour: Stellify Award<br>📚 Core modules: Statistics and Machine Learning, Topological Data Analysis, Privacy, Confidentiality and Disclosure Control.";
+      changed = true;
+    }
+    migratePlaceholder(en, "education.1.time", ["Sep 2025 - Sep 2026"], "Sep 2025 - Dec 2026");
+    ensureContent(en, "education.1.time", "Sep 2025 - Dec 2026");
+    if (en?.["education.1.details"]?.includes("Distinction (75.75/100)") || en?.["education.1.details"]?.includes("Expected grade: First Class / Distinction equivalent (70+)")) {
+      en["education.1.details"] =
+        "Grade: Distinction (75.75/100)<br>🏅 Honour: Stellify Award<br>📚 Core modules: Statistics and Machine Learning, Topological Data Analysis, Privacy, Confidentiality and Disclosure Control.";
       changed = true;
     }
     if (en["education.2.degree"] === "Bachelor · Information Systems") {
@@ -4745,6 +4835,7 @@ sql_draft:
 
   document.addEventListener("click", (event) => {
     const experienceCard = event.target.closest("[data-experience-card], .timeline-item");
+    if (experienceCard?.dataset.experienceDetails === "pending") return;
     if (experienceCard && !event.target.closest("button, a") && !body.classList.contains("is-editing")) {
       openExperienceModal(experienceCard);
       return;
